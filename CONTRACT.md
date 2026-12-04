@@ -7,10 +7,10 @@ más caliente puede no mejorar nada (no está en el camino crítico) y acelerar 
 ## Mecanismo: profiling causal (Curtsinger y Berger, *Coz*, SOSP 2015) con regiones explícitas
 - El código marca **regiones** (`defer causal.Region("parse")()`) y **puntos de progreso**
   (`causal.Progress("request")`).
-- **Aceleración virtual**: para simular que la región R es un `s` % más rápida, cada vez que una goroutine pasa
-  `t` dentro de R, todas las demás deben demorarse `s·t`. Se lleva un contador global de demora y uno por
-  goroutine; cada goroutine paga lo que debe (durmiendo) en sus puntos de control, y la que ejecutó R se acredita
-  lo suyo. Una goroutine que se desbloquea hereda el contador de quien la despertó (`causal.WaitGroup`,
+- **Aceleración virtual**: para simular que la región R es un `s` % más rápida, mientras una goroutine está
+  dentro de R la demora global crece `s` por unidad de tiempo y la deben todas las demás. Se lleva ese contador
+  global y uno por goroutine; cada goroutine paga lo que debe (durmiendo, y volviendo a mirar porque mientras
+  duerme se acumula más) en sus puntos de control, y la que ejecutó R se acredita lo suyo. Una goroutine que se desbloquea hereda el contador de quien la despertó (`causal.WaitGroup`,
   `causal.Mutex`, `causal.Chan`), así no paga demoras acumuladas mientras esperaba.
 - **Tiempo efectivo** = tiempo real − demora global insertada. La ganancia predicha de acelerar R un `s` % es
   `1 − (efectivo_s / progreso_s) / (real_0 / progreso_0)`.
